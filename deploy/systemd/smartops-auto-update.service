@@ -1,0 +1,12 @@
+[Unit]
+Description=SmartOps demo: deploy the latest PATCH release by itself (ADR-037); does nothing while auto-update.env says off
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+# Runs the RUNNING release's script (through the "current" symlink), which calls that release's deploy.sh.
+ExecStart=/opt/smartops/current/bin/auto-update.sh run
+# A deploy pulls two images on a 1 GB machine: give it time, but never let it hang until the next night.
+TimeoutStartSec=45min

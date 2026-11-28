@@ -1,0 +1,14 @@
+[Unit]
+Description=SmartOps demo: look for a new patch release at 05:00 in Montevideo (after the 04:00 reboot)
+
+[Timer]
+# Local times of the other jobs (America/Montevideo): keep-alive 00:00-02:05, apt timers 02:20 / 02:50,
+# backup 03:30, security reboot 04:00. 05:00 meets none of them; auto-update.test.ts keeps it that way.
+OnCalendar=*-*-* 05:00:00 America/Montevideo
+RandomizedDelaySec=10min
+AccuracySec=1min
+# A night the VM was off is skipped, never made up later in the day (a deploy resets the demo data).
+Persistent=false
+
+[Install]
+WantedBy=timers.target

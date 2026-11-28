@@ -62,6 +62,27 @@ keeps running):
    `/login` through Caddy;
 9. records `current` / `previous` and updates the timers.
 
+### 1.1 Automatic patch updates (ADR-037)
+
+Since the release that ships `auto-update.sh`, the VM deploys **patch** releases by itself: every night at
+05:00 (Montevideo, up to 10 minutes later) `smartops-auto-update.timer` asks GitHub for the latest release and,
+only if it is a patch of the running version (`0.19.5` → `0.19.6`) published at least 2 hours ago, runs
+`deploy.sh` with it (all the steps above). If the deploy fails it goes back to the version that was running
+(database untouched) and, if `HC_UPDATE_URL` is set in `/etc/smartops/monitor.env`, Healthchecks emails you.
+A minor or a major (`0.20.0`) is never deployed by itself: the log says so, deploy it by hand as above.
+
+```bash
+sudo /opt/smartops/current/bin/auto-update.sh status   # on/off, running vs latest, what tonight's run would do
+sudo /opt/smartops/current/bin/auto-update.sh off      # stop it (e.g. before a demo you are presenting)
+sudo /opt/smartops/current/bin/auto-update.sh on       # back on (the default)
+sudo /opt/smartops/current/bin/auto-update.sh run      # do tonight's run now
+```
+
+The log of every run is `/opt/smartops/state/auto-update.log` (and `journalctl -u smartops-auto-update`).
+Optional alert: create one more Healthchecks.io check (period 1 day, grace 2 hours) and add its ping URL to
+`monitor.env` as `HC_UPDATE_URL=…` (never paste it anywhere else). Without it, a demo left down is still
+caught by the 5-minute monitor.
+
 ### Checking a deployed version (from your computer, after every deploy)
 
 ```bash

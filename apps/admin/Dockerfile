@@ -32,12 +32,13 @@ WORKDIR /app
 # their bundled dependencies, from the attack surface and the vulnerability scans.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
   /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
-# CVE-2025-6020 (HIGH, linux-pam directory traversal): the base image (also its 2026-11-24 rebuild,
-# sha256:873f586f…) still ships libpam 1.5.2-6+deb12u2; Debian's fix is 1.5.2-6+deb12u3. Upgrade only those
-# four packages. Remove this step once the pinned node base image brings libpam >= 1.5.2-6+deb12u3.
+# Debian security fixes that the pinned node base image does not bring yet (2026-11: CVE-2025-6020 libpam,
+# CVE-2026-124851 libzstd1): every release build upgrades the Debian packages already in the image, so a
+# red nightly scan of an OS package only needs a new release, never a code change (ADR-037). Upgrade only:
+# no new packages; apt lists removed; as root, before USER node. The Trivy gate in release.yml still checks
+# the result before anything is published.
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends --only-upgrade \
-     libpam0g libpam-modules libpam-modules-bin libpam-runtime \
+  && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
   && rm -rf /var/lib/apt/lists/*
 COPY --from=build --chown=node:node /repo/apps/admin/.next/standalone ./
 USER node

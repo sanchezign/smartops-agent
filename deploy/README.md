@@ -15,6 +15,7 @@ read-only GHCR token). The full procedure is in [`docs/runbook.md`](../docs/runb
 | `bin/init-secrets.sh`    | generates the missing secrets in `/etc/smartops/demo.env` (600), never overwrites; `--profile light\|full`                                        |
 | `bin/deploy.sh`          | deploys a tagged version: backup → migrations → seed → n8n import → up → checks via Caddy                                                         |
 | `bin/rollback.sh`        | previous version's images (database untouched, forward-only migrations)                                                                           |
+| `bin/auto-update.sh`     | nightly: deploys the latest PATCH release by itself, rolls back on failure (`status`, `run`, `on`, `off`; ADR-037)                                |
 | `bin/backup.sh`          | encrypted dumps (age, public key only) → Object Storage (instance principal)                                                                      |
 | `bin/restore-test.sh`    | runs on the OWNER'S PC: decrypts with the private key, restores into a throw-away DB                                                              |
 | `bin/backup-selftest.sh` | proves from the VM that the backup bucket is append-only (create + list work; overwrite, delete, read are refused)                                |
@@ -26,7 +27,7 @@ read-only GHCR token). The full procedure is in [`docs/runbook.md`](../docs/runb
 | `bin/status.sh`          | one-screen status                                                                                                                                 |
 | `bin/n8n-import.sh`      | workflows + credentials by CLI (secrets never written to the server's disk)                                                                       |
 | `lib/render-n8n.mjs`     | restores the ids the workflows reference; credentials from the server's secrets                                                                   |
-| `systemd/`               | backup (03:30), monitor (5 min), boot-check and keep-alive (03:00 UTC, off by default) units                                                      |
+| `systemd/`               | backup (03:30), monitor (5 min), boot-check, keep-alive (03:00 UTC, off by default) and auto-update (05:00) units                                 |
 
 Checked in CI by `scripts/ci/check-deploy-bundle.sh` (shellcheck, `caddy validate`, compose
 invariants) and `scripts/ci/api-container-smoke.sh` (bundle inside the image).

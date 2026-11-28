@@ -146,21 +146,26 @@ describe("image (Trivy) exceptions", () => {
     }
   });
 
-  it("CVE-2025-6020 is fixed in the images, not accepted: libpam is upgraded in the runtime stage", () => {
-    // Remove this test together with the Dockerfile step once the pinned node base image ships
-    // libpam >= 1.5.2-6+deb12u3 (check with Trivy on the new digest).
-    expect(list.filter((e) => e.cve === "CVE-2025-6020")).toEqual([]);
-    expect(ignoreLines.join("\n")).not.toContain("CVE-2025-6020");
+  it("Debian fixes are built in, not accepted: the runtime stage upgrades every installed package (ADR-037)", () => {
+    // CVE-2025-6020 (libpam) and CVE-2026-124851 (libzstd1) were the reason; any later Debian fix is picked up
+    // by the next release build the same way, so none of them may become an exception.
+    for (const cve of ["CVE-2025-6020", "CVE-2026-124851"]) {
+      expect(list.filter((e) => e.cve === cve)).toEqual([]);
+      expect(ignoreLines.join("\n")).not.toContain(cve);
+    }
     for (const dockerfile of ["apps/api/Dockerfile", "apps/admin/Dockerfile"]) {
       const text = read(dockerfile);
       const runtime = text.slice(text.indexOf("AS runtime"));
       expect(runtime, dockerfile).toMatch(
-        /--only-upgrade\s*\\\s*libpam0g libpam-modules libpam-modules-bin libpam-runtime/,
+        /apt-get update \\\s*&& DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \\\s*&& rm -rf \/var\/lib\/apt\/lists\/\*/,
       );
-      expect(runtime, dockerfile).toContain("rm -rf /var/lib/apt/lists/*");
+      // Upgrade only: the runtime stage never installs a package the base image does not have.
+      expect(runtime, dockerfile).not.toMatch(/apt-get install/);
+      expect(runtime, dockerfile).not.toMatch(/dist-upgrade|full-upgrade/);
       // Upgraded as root, before the image switches to the unprivileged user.
-      expect(runtime.indexOf("--only-upgrade"), dockerfile).toBeLessThan(
-        runtime.indexOf("USER node"),
+      expect(runtime.search(/^RUN apt-get update/m), dockerfile).toBeGreaterThan(-1);
+      expect(runtime.search(/^RUN apt-get update/m), dockerfile).toBeLessThan(
+        runtime.search(/^USER node$/m),
       );
     }
   });
