@@ -1,6 +1,6 @@
 {
   "name": "smartops-agent",
-  "version": "0.19.5",
+  "version": "0.19.6",
   "private": true,
   "description": "SmartOps Agent — multi-channel operations agent with AI (WhatsApp + Claude + n8n)",
   "packageManager": "pnpm@12.22.0",
