@@ -183,6 +183,7 @@ Add one line here for every new ADR.
 - [ADR-034](docs/adr/ADR-034-demo-operator-resolves-every-review.md) — In DEMO_MODE the public operator resolves every review (amends ADR-030)
 - [ADR-035](docs/adr/ADR-035-catalog-currency.md) — Catalog currency setting and the order that resolves a line's currency
 - [ADR-036](docs/adr/ADR-036-renovate-security-only.md) — Renovate opens security fix PRs only since 2026-11-23; Docker images and transitive deps rely on the nightly Trivy / audit scan (amends ADR-028)
+- [ADR-037](docs/adr/ADR-037-automatic-patch-updates.md) — The demo VM deploys patch releases by itself (nightly timer, rollback on failure); release builds run `apt-get upgrade`
 
 ## Current phase
 **Phases 1–16 are COMPLETE (phase 16, visual identity v2 + complete demo + USD + conversations, ADR-033 / 034 / 035:
@@ -209,7 +210,7 @@ Active state (2026-10-23):
   map is outside the repo (`C:/dev/smartops-migration-commit-map.txt`).
 - Renovate (ADR-036, owner 2026-11-23): SECURITY FIX PRs ONLY — every normal update (incl. docker, github-actions,
   lockfile maintenance) is off. Docker base images and transitive deps are covered ONLY by the nightly scan: when it
-  turns red, bump the digest / package by hand.
+  turns red, cut a release: since ADR-037 the build applies Debian's fixes and the VM deploys a patch release by itself.
 - Security alerts policy (ADR-028): PRs block only what they introduce; the nightly scan
   (security.yml, 03:30 Montevideo) owns what exists and turns RED on a finding (check it still runs:
   docs/ci-cd.md, "Is the nightly scan still running?").
@@ -234,7 +235,9 @@ Owner's checks still open for phase 12 (nothing to code):
 
 Base image patch 2026-11-05 (CVE-2026-109518, HIGH, apt / libapt-pkg6.0 2.6.1, fixed in 2.6.2): the nightly scan of the published 0.19.2 images went red on 2026-11-05. Both Dockerfiles move to `node:24.22.2-bookworm-slim` pinned by the index digest rebuilt on 2026-11-05 (sha256:01d566e8…, Debian 12.15, apt 2.6.2 checked in the image's dpkg status). The digest Renovate proposed in PR #26 (sha256:c86ecead…) still ships apt 2.6.1. Merged as PR #29, released as 0.19.3 (2026-11-05; manual Security run green: Trivy gate clean on both 0.19.3 images) and deployed 2026-11-10 (demo-check PASSED). No exception added: the runtime never runs apt (CMD node, USER node), but the fix exists.
 
-Base image patch 2026-11-27 (CVE-2025-6020, HIGH, linux-pam directory traversal; libpam* 1.5.2-6+deb12u2, fixed in deb12u3): the nightly scan of the published 0.19.4 images went red. No `node:24.22.3-bookworm-slim` digest ships the fix yet (the 2026-11-24 rebuild, sha256:873f586f…, still has deb12u2, checked with Trivy), so both Dockerfiles upgrade ONLY the four libpam packages in the runtime stage (`apt-get install --only-upgrade`, lists removed; a guard test in `image-exceptions.test.ts`). No exception added. Remove the step and its test once the pinned base brings libpam >= deb12u3. Release 0.19.5 and deploy: owner's decision.
+Automatic security updates 2026-11-28 (ADR-037; CVE-2026-124851, HIGH, libzstd1 1.5.4+dfsg2-5, fixed in deb12u1, red nightly scan of 0.19.5): both Dockerfiles now run `apt-get upgrade` in the runtime stage (replaces the libpam-only step; guard test in `image-exceptions.test.ts`), so a red scan of a Debian package only needs a new release. `deploy/bin/auto-update.sh` + `smartops-auto-update.timer` (05:00 Montevideo) deploy the latest PATCH release by themselves (>= 2 h old; minors / majors by hand), roll back on failure and ping `HC_UPDATE_URL` (optional, monitor.env); `sudo auto-update.sh off` stops it. The timer reaches the VM with the first manual deploy of the release that ships it (runbook §1.1).
+
+Base image patch 2026-11-27 (CVE-2025-6020, HIGH, linux-pam directory traversal; libpam* 1.5.2-6+deb12u2, fixed in deb12u3): the nightly scan of the published 0.19.4 images went red. No `node:24.22.3-bookworm-slim` digest ships the fix yet (the 2026-11-24 rebuild, sha256:873f586f…, still has deb12u2, checked with Trivy), so both Dockerfiles upgraded ONLY the four libpam packages in the runtime stage (released as 0.19.5; replaced on 2026-11-28 by the general `apt-get upgrade` step, ADR-037). No exception added.
 
 Security patch 2026-11-23 (PR #34, merged): next 15.5.29 (security), the non-major group of 2026-11-23, and the `@prisma/config>effect` override 3.22.5 (GHSA-7589-6fvf-x4pw, HIGH; the nightly scan was red since 2026-11-20) + lockfile bumps of systeminformation, vite, fast-uri and ip-address (`pnpm audit --prod` clean). Base image `node:24.22.3-bookworm-slim`, Caddy 2.11.9. Released as 0.19.4 (2026-11-23) and deployed 2026-11-23 (deploy.sh OK, demo-check PASSED). The iPhone keyboard check is still PENDING (owner decision; see "Owner's checks").
 

@@ -5,6 +5,8 @@
 #   smartops-boot-check        after every boot          — the 04:00 security reboots
 #   smartops-keepalive.timer   03:00 UTC nightly         — always installed; does nothing while
 #                                                         /etc/smartops/keepalive.env says off (ADR-027)
+#   smartops-auto-update.timer 05:00 (Montevideo) nightly — deploys a new PATCH release by itself unless
+#                                                         /etc/smartops/auto-update.env says off (ADR-037)
 # The units always call /opt/smartops/current/bin/…, so a deploy switches them to the new
 # release through the "current" symlink.
 # shellcheck source=deploy/bin/lib.sh
@@ -35,4 +37,6 @@ else
 fi
 # The keep-alive timer is always enabled: with the switch off (the default) each run is skipped.
 systemctl enable --now smartops-keepalive.timer >/dev/null
+# Automatic patch updates: always enabled; `auto-update.sh off` makes each run a no-op.
+systemctl enable --now smartops-auto-update.timer >/dev/null
 log "systemd units installed"

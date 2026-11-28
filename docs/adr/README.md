@@ -39,3 +39,4 @@ one Oracle Cloud E2.1.Micro) supersedes ADR-007.
 - [ADR-034](ADR-034-demo-operator-resolves-every-review.md) — In DEMO_MODE the public operator resolves every review
 - [ADR-035](ADR-035-catalog-currency.md) — Catalog currency setting and the currency resolution order
 - [ADR-036](ADR-036-renovate-security-only.md) — Renovate opens security fix pull requests only (amends ADR-028)
+- [ADR-037](ADR-037-automatic-patch-updates.md) — The demo VM deploys patch releases by itself; release builds apply Debian's fixes
