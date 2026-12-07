@@ -7,6 +7,7 @@
   "minimumReleaseAge": "3 days",
   "internalChecksFilter": "strict",
   "prConcurrentLimit": 3,
+  "dependencyDashboard": false,
   "labels": ["dependencies"],
   "packageRules": [
     {
