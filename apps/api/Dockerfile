@@ -45,7 +45,7 @@ WORKDIR /app
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
   /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 # Debian security fixes that the pinned node base image does not bring yet (2026-11: CVE-2025-6020 libpam,
-# CVE-2026-124851 libzstd1): every release build upgrades the Debian packages already in the image, so a
+# CVE-2026-124851 libzstd1; CVE-2026-85091 zlib1g, 2026-11-30): every release build upgrades the Debian packages already in the image, so a
 # red nightly scan of an OS package only needs a new release, never a code change (ADR-037). Upgrade only:
 # no new packages; apt lists removed; as root, before USER node. The Trivy gate in release.yml still checks
 # the result before anything is published.
