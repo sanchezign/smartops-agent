@@ -259,6 +259,8 @@ Dates that will bite:
 - Remove the `next>postcss` override in `pnpm-workspace.yaml` when next stops pinning postcss 8.4.x.
 - Remove the `@prisma/config>effect` override (3.22.5, GHSA-7589-6fvf-x4pw, added 2026-11-23) in `pnpm-workspace.yaml`
   when Prisma ships an `@prisma/config` with effect >= 3.22.1 (7.10.1 pins 3.20.0 exactly).
+- Remove the `cross-spawn@<7.1.1` override (7.1.2, GHSA-ghv9-86vm-4v8m / -m6qr-m48x-3xhh / -w3gc-668g-rf8f, added
+  2026-12-07) in `pnpm-workspace.yaml` when no dependency resolves cross-spawn < 7.1.1 (`pnpm why cross-spawn`).
 - 2026-12-31: GHCR read token expires (renew by 2026-12-15; Healthchecks reminder check).
 
 Required BEFORE a real client (not part of the demo): phase 5 M3b chunked extraction, MFA (TOTP)
