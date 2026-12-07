@@ -27,7 +27,13 @@ allowBuilds:
 # cross-spawn 7.0.6 (transitive, through execa / foreground-child) has GHSA-ghv9-86vm-4v8m (CRITICAL),
 # GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f (HIGH), all Windows command / argument injection, fixed in
 # 7.1.1; the nightly scan was red since 2026-12-02. Remove when no dependency resolves cross-spawn < 7.1.1.
+# qs 6.15.1 (typed-rest-client, via Stryker) and minimatch 10.2.6 / 11.0.9 (Stryker, ts-morph, typescript-estree):
+# MODERATE / LOW Dependabot alerts (qs GHSA-q8mj-m7cp-5q26, -x5fp-wj9c-mxmx, -4mjr-xmp4-gh2g, -6pq8-jhm2-2vcw;
+# minimatch GHSA-g3hv-75wg-m249, -c859-jr93-m5j4, -3924-r96c-gp9w), dev tooling only, added 2026-12-07 to keep
+# the alert list empty. Remove each when no dependency resolves the vulnerable range.
 overrides:
   "next>postcss": "8.5.33"
   "@prisma/config>effect": "3.22.5"
   "cross-spawn@<7.1.1": "7.1.2"
+  "qs@<6.16.1": "6.17.1"
+  "minimatch@>=7.0.0 <11.0.10": "11.0.10"
