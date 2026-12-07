@@ -6,6 +6,13 @@ maintained by [release-please](https://github.com/googleapis/release-please) fro
 whole repository (API, panel and images share it). v1.0.0 is reserved for the deployed and
 audited public demo.
 
+## [0.19.7](https://github.com/sanchezign/smartops-agent/compare/v0.19.6...v0.19.7) (2026-12-07)
+
+
+### Bug Fixes
+
+* **deps:** patch cross-spawn and rebuild the images for zlib (CVE-2026-85091) ([ca179e8](https://github.com/sanchezign/smartops-agent/commit/ca179e89b5725bc3755dc4dcc61a2f9f1a0dea0b))
+
 ## [0.19.6](https://github.com/sanchezign/smartops-agent/compare/v0.19.5...v0.19.6) (2026-11-28)
 
 
