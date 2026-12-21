@@ -6,6 +6,13 @@ maintained by [release-please](https://github.com/googleapis/release-please) fro
 whole repository (API, panel and images share it). v1.0.0 is reserved for the deployed and
 audited public demo.
 
+## [0.19.8](https://github.com/sanchezign/smartops-agent/compare/v0.19.7...v0.19.8) (2026-12-21)
+
+
+### Bug Fixes
+
+* **images:** rebuild for the December Debian fixes (glibc, util-linux, shadow) ([4e4cf57](https://github.com/sanchezign/smartops-agent/commit/4e4cf57104d5b96c25871cb9c0bdec8c8e6cda40))
+
 ## [0.19.7](https://github.com/sanchezign/smartops-agent/compare/v0.19.6...v0.19.7) (2026-12-07)
 
 
